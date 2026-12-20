@@ -24,7 +24,7 @@ def test_api_health_and_predict_invariants() -> None:
         # 2. Frontend served at root + metadata & metrics endpoints
         root = client.get("/")
         assert root.status_code == 200
-        assert "Multi-Horizon Retail Demand Forecasting" in root.text
+        assert "Favorita Replenish" in root.text
 
         meta = client.get("/api/v1/metadata")
         assert meta.status_code == 200

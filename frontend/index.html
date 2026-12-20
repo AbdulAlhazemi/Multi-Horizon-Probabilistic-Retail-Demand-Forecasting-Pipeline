@@ -3,153 +3,250 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Favorita Demand Forecaster — 14-Day Probabilistic ML Dashboard</title>
-  <link rel="stylesheet" href="/static/styles.css" />
+  <title>Favorita Replenish — Supermarket Demand & Inventory Planner</title>
+  <link rel="stylesheet" href="/static/styles.css?v=2" />
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
 </head>
 <body>
-  <div class="container">
-    <header class="topbar">
-      <div>
-        <div class="eyebrow">2-Bucket Global LightGBM · CQR 80% Intervals · FastAPI</div>
-        <h1>Multi-Horizon Retail Demand Forecasting</h1>
-        <p class="subtitle">
-          Leak-free 14-day probabilistic unit demand forecasts (<code>P10 / P50 / P90</code>) across 1,782 Corporación Favorita store-family series.
-        </p>
+  <div class="app-shell">
+    <!-- Left Supermarket Operations Sidebar -->
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-logo">🛒</div>
+        <div>
+          <div class="brand-name">Favorita Replenish</div>
+          <div class="brand-tag">Smart Supermarket Inventory</div>
+        </div>
       </div>
-      <div class="header-actions">
-        <span id="healthBadge" class="badge badge-neutral">Connecting...</span>
-        <a href="/docs" target="_blank" class="btn-secondary">Swagger API Docs ↗</a>
-      </div>
-    </header>
 
-    <section class="card controls-card">
-      <div class="controls-grid">
+      <div class="sidebar-section">
+        <div class="section-label">Store & Aisle</div>
         <div class="field">
-          <label for="storeSelect">Store (54 Locations)</label>
+          <label for="storeSelect">Supermarket Location</label>
           <select id="storeSelect"></select>
         </div>
+        <div class="field">
+          <label for="familySelect">Product Aisle</label>
+          <select id="familySelect"></select>
+        </div>
+      </div>
+
+      <div class="sidebar-section">
+        <div class="section-label">Shelf & Ordering Simulator</div>
 
         <div class="field">
-          <label for="familySelect">Product Family (33 Categories)</label>
-          <select id="familySelect"></select>
+          <label for="stockInput">
+            Current Shelf Stock (units)
+          </label>
+          <input type="number" id="stockInput" min="0" step="50" value="5000" />
         </div>
 
         <div class="field">
-          <label for="promoSlider">
-            What-If Promotions
-            <span id="promoLabel" class="muted-tag">Auto (Recent)</span>
-          </label>
-          <div class="promo-row">
-            <label class="inline-check">
-              <input type="checkbox" id="promoAuto" checked />
-              <span>Auto</span>
-            </label>
-            <input type="range" id="promoSlider" min="0" max="150" value="10" disabled />
+          <label>Ordering Policy</label>
+          <div class="policy-group" id="policyGroup">
+            <button type="button" class="policy-btn" data-policy="p10">
+              <span>🥬 Anti-Waste</span>
+              <small>P10</small>
+            </button>
+            <button type="button" class="policy-btn active" data-policy="p50">
+              <span>⚖️ Balanced</span>
+              <small>P50</small>
+            </button>
+            <button type="button" class="policy-btn" data-policy="p90">
+              <span>🛡️ No Stockout</span>
+              <small>P90</small>
+            </button>
           </div>
         </div>
 
         <div class="field">
-          <label>Interval Calibration</label>
-          <label class="toggle-wrap">
+          <label for="promoSlider">
+            Promo Campaign
+            <span id="promoLabel" class="accent-pill">Auto</span>
+          </label>
+          <div class="promo-box">
+            <label class="check-row">
+              <input type="checkbox" id="promoAuto" checked />
+              <span>Use recent aisle promos</span>
+            </label>
+            <input type="range" id="promoSlider" min="0" max="150" value="15" disabled />
+          </div>
+        </div>
+
+        <div class="field">
+          <label class="check-row cqr-box">
             <input type="checkbox" id="cqrToggle" checked />
-            <span id="cqrText">CQR 80% Calibrated</span>
+            <div>
+              <strong>CQR 80% Calibration</strong>
+              <small id="cqrSub">Calibrated 80.0% empirical coverage</small>
+            </div>
           </label>
         </div>
 
-        <div class="field field-btn">
-          <button id="predictBtn" class="btn-primary">Run 14-Day Forecast</button>
-        </div>
+        <button id="predictBtn" class="btn-primary">Update Replenishment Plan</button>
       </div>
-    </section>
 
-    <section class="kpi-grid">
-      <div class="card kpi-card">
-        <div class="kpi-label">14-Day Expected (P50)</div>
-        <div id="kpiP50" class="kpi-value accent-indigo">—</div>
-        <div id="kpiMeta" class="kpi-sub">Select a store & family</div>
+      <div class="sidebar-footer">
+        <div id="healthBadge" class="status-pill status-neutral">Connecting to API...</div>
+        <a href="/docs" target="_blank" class="docs-link">FastAPI Swagger Docs ↗</a>
       </div>
-      <div class="card kpi-card">
-        <div class="kpi-label">Conservative Floor (P10)</div>
-        <div id="kpiP10" class="kpi-value">—</div>
-        <div class="kpi-sub">Low-demand perishable buffer</div>
-      </div>
-      <div class="card kpi-card">
-        <div class="kpi-label">Safety Stock Peak (P90)</div>
-        <div id="kpiP90" class="kpi-value accent-emerald">—</div>
-        <div class="kpi-sub">Stockout protection bound</div>
-      </div>
-      <div class="card kpi-card">
-        <div class="kpi-label">Avg 80% Band Width</div>
-        <div id="kpiWidth" class="kpi-value">—</div>
-        <div id="kpiMargins" class="kpi-sub">CQR margins: —</div>
-      </div>
-      <div class="card kpi-card">
-        <div class="kpi-label">Live API Latency</div>
-        <div id="kpiLatency" class="kpi-value accent-cyan">—</div>
-        <div class="kpi-sub">End-to-end feature + LightGBM</div>
-      </div>
-    </section>
+    </aside>
 
-    <section class="card chart-card">
-      <div class="card-header">
+    <!-- Main Workspace -->
+    <main class="main">
+      <header class="main-header">
         <div>
-          <h2 id="chartTitle">28-Day Actuals + 14-Day Probabilistic Forecast</h2>
-          <p id="chartSubtitle" class="card-sub">Shaded band shows calibrated 80% prediction interval [P10, P90]</p>
+          <div id="aisleTitle" class="page-title">Loading Store Forecast...</div>
+          <div id="aisleMeta" class="page-sub">14-day probabilistic demand & safety-stock plan</div>
         </div>
-        <div class="legend-pills">
-          <span class="pill pill-hist">● Actual Sales</span>
-          <span class="pill pill-p50">● Median (P50)</span>
-          <span class="pill pill-band">■ 80% Interval [P10–P90]</span>
+        <div class="header-right">
+          <div class="tab-switch">
+            <button class="tab-btn active" data-tab="planner">Replenishment Planner</button>
+            <button class="tab-btn" data-tab="performance">Model Accuracy (5-Fold)</button>
+          </div>
+          <span id="latencyBadge" class="latency-pill">— ms</span>
         </div>
+      </header>
+
+      <!-- TAB 1: SUPERMARKET REPLENISHMENT PLANNER -->
+      <div id="tab-planner" class="tab-panel active">
+        <!-- Actionable Store Manager Recommendation Banner -->
+        <section id="advisorBanner" class="advisor-banner risk-low">
+          <div class="advisor-left">
+            <div class="advisor-eyebrow">Recommended 14-Day Purchase Order</div>
+            <div class="advisor-main">
+              <span id="orderQty" class="order-number">—</span>
+              <span class="order-unit">units to order</span>
+              <span id="riskBadge" class="risk-pill">Calculating...</span>
+            </div>
+            <p id="advisorNote" class="advisor-note">
+              Comparing your current shelf stock against the 14-day probabilistic demand forecast.
+            </p>
+          </div>
+          <div class="advisor-stats">
+            <div class="mini-stat">
+              <span>Stockout Day (P50)</span>
+              <strong id="stockoutDay">—</strong>
+            </div>
+            <div class="mini-stat">
+              <span>Peak Demand Day</span>
+              <strong id="peakDay">—</strong>
+            </div>
+            <div class="mini-stat">
+              <span>Cutoff Date</span>
+              <strong id="cutoffDate">—</strong>
+            </div>
+          </div>
+        </section>
+
+        <!-- 4 Retail KPI Cards -->
+        <section class="kpi-row">
+          <div class="card kpi">
+            <div class="kpi-top">
+              <span>Expected 14-Day Demand</span>
+              <span class="kpi-chip chip-green">P50 Median</span>
+            </div>
+            <div id="kpiP50" class="kpi-val">—</div>
+            <div class="kpi-foot">Baseline shelf replenishment</div>
+          </div>
+          <div class="card kpi">
+            <div class="kpi-top">
+              <span>Minimum Likely Demand</span>
+              <span class="kpi-chip chip-slate">P10 Floor</span>
+            </div>
+            <div id="kpiP10" class="kpi-val">—</div>
+            <div class="kpi-foot">Low-waste perishable floor</div>
+          </div>
+          <div class="card kpi">
+            <div class="kpi-top">
+              <span>Safety Stock Ceiling</span>
+              <span class="kpi-chip chip-amber">P90 Peak</span>
+            </div>
+            <div id="kpiP90" class="kpi-val">—</div>
+            <div class="kpi-foot">90% stockout protection</div>
+          </div>
+          <div class="card kpi">
+            <div class="kpi-top">
+              <span>Daily Uncertainty Band</span>
+              <span class="kpi-chip chip-teal">80% CQR</span>
+            </div>
+            <div id="kpiWidth" class="kpi-val">—</div>
+            <div id="kpiMargins" class="kpi-foot">CQR margins: —</div>
+          </div>
+        </section>
+
+        <!-- Main Interactive Demand Fan Chart -->
+        <section class="card chart-section">
+          <div class="card-head">
+            <div>
+              <h2>28-Day Sales History & 14-Day Demand Forecast</h2>
+              <p id="chartSubtitle" class="card-sub">Shaded green ribbon shows the calibrated 80% prediction interval [P10 – P90]</p>
+            </div>
+            <div class="chart-legend">
+              <span><i class="dot dot-actual"></i> Actual Sales</span>
+              <span><i class="dot dot-p50"></i> Expected (P50)</span>
+              <span><i class="dot dot-band"></i> 80% Range [P10–P90]</span>
+            </div>
+          </div>
+          <div class="chart-box">
+            <canvas id="forecastChart"></canvas>
+          </div>
+        </section>
+
+        <!-- Daily Replenishment Schedule Table -->
+        <section class="card">
+          <div class="card-head">
+            <div>
+              <h2>14-Day Daily Delivery & Shelf Schedule</h2>
+              <p class="card-sub">Projected shelf balance tracks your current stock minus expected daily P50 demand</p>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Date</th>
+                  <th>Horizon</th>
+                  <th>Model Bucket</th>
+                  <th class="num">Low (P10)</th>
+                  <th class="num">Expected (P50)</th>
+                  <th class="num">Peak (P90)</th>
+                  <th class="num">Projected Stock Left</th>
+                  <th>Store Signals</th>
+                </tr>
+              </thead>
+              <tbody id="scheduleBody"></tbody>
+            </table>
+          </div>
+        </section>
       </div>
-      <div class="chart-wrap">
-        <canvas id="forecastChart"></canvas>
+
+      <!-- TAB 2: 5-FOLD MODEL ACCURACY & API INSPECTOR -->
+      <div id="tab-performance" class="tab-panel">
+        <section class="card">
+          <div class="card-head">
+            <div>
+              <h2>5-Fold Expanding-Window Backtest (1,782 Series)</h2>
+              <p class="card-sub">Out-of-sample evaluation across 5 non-overlapping 14-day horizons against Seasonal Naive and AutoETS</p>
+            </div>
+            <span id="backtestBadge" class="status-pill status-neutral">Loading...</span>
+          </div>
+          <div id="backtestContainer"></div>
+        </section>
+
+        <section class="card">
+          <div class="card-head">
+            <div>
+              <h2>Live FastAPI JSON Payload Inspector</h2>
+              <p class="card-sub">Raw response from <code>POST /api/v1/predict</code> enforcing non-negative & monotonic quantiles</p>
+            </div>
+          </div>
+          <pre id="rawJson" class="json-view"></pre>
+        </section>
       </div>
-    </section>
-
-    <div class="two-col">
-      <section class="card">
-        <div class="card-header">
-          <h2>14-Day Daily Forecast Breakdown</h2>
-          <span id="cutoffTag" class="badge badge-neutral">Cutoff: —</span>
-        </div>
-        <div class="table-wrap">
-          <table>
-            <thead>
-              <tr>
-                <th>Date</th>
-                <th>Day</th>
-                <th>Bucket</th>
-                <th class="num">P10</th>
-                <th class="num">P50</th>
-                <th class="num">P90</th>
-                <th class="num">Width</th>
-                <th>Flags</th>
-              </tr>
-            </thead>
-            <tbody id="forecastTableBody"></tbody>
-          </table>
-        </div>
-      </section>
-
-      <section class="card">
-        <div class="card-header">
-          <h2>5-Fold Backtest Scoreboard</h2>
-          <span id="backtestBadge" class="badge badge-neutral">Checking...</span>
-        </div>
-        <div id="backtestContainer" class="backtest-box">
-          <p class="muted">Loading backtest metrics...</p>
-        </div>
-
-        <details class="json-drawer">
-          <summary>Inspect Raw FastAPI JSON Response</summary>
-          <pre id="rawJson"></pre>
-        </details>
-      </section>
-    </div>
+    </main>
   </div>
 
-  <script src="/static/app.js"></script>
+  <script src="/static/app.js?v=2"></script>
 </body>
 </html>
