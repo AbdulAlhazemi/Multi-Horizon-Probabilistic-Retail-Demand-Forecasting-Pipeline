@@ -1,0 +1,53 @@
+paths:
+  raw_dir: data/raw/store-sales-time-series-forecasting
+  processed_panel: data/processed/cleaned_panel.parquet
+  feature_store: data/processed/recent_history.parquet
+  artifacts_dir: artifacts
+  models_dir: artifacts/models
+  reports_dir: artifacts/reports
+
+data:
+  train_start: "2015-01-01"
+  earthquake_date: "2016-04-16"
+  earthquake_window_days: 21
+  recent_history_days: 420  # Enough for lag_364 + 56d rolling window at inference time
+
+backtest:
+  horizon_days: 14
+  bucket1_days: 7
+  calib_days: 28
+  es_days: 14
+  fold_cutoffs:
+    - "2017-04-11"
+    - "2017-05-09"
+    - "2017-06-06"
+    - "2017-07-04"
+    - "2017-08-01"
+
+model:
+  quantiles:
+    p10: 0.10
+    p50: 0.50
+    p90: 0.90
+  cqr_alpha: 0.20
+  time_decay_half_life_days: 365.0
+  early_stopping_rounds: 60
+  lgbm_params:
+    n_estimators: 2000
+    learning_rate: 0.03
+    num_leaves: 127
+    min_child_samples: 50
+    colsample_bytree: 0.8
+    subsample: 0.8
+    subsample_freq: 1
+    reg_alpha: 0.5
+    reg_lambda: 2.0
+    subsample_for_bin: 200000
+    random_state: 42
+    n_jobs: -1
+    verbose: -1
+
+aws:
+  region: us-east-1
+  s3_bucket: favorita-demand-forecasting-artifacts
+  s3_prefix: v1

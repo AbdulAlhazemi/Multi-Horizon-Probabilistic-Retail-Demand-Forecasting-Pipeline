@@ -1,0 +1,24 @@
+# Python / virtual environments
+.venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+
+# Jupyter
+.ipynb_checkpoints/
+
+# Data & trained artifacts (stored locally or in AWS S3, never committed to Git)
+data/raw/*.csv
+data/raw/*.zip
+data/processed/*.parquet
+data/processed/*.csv
+artifacts/
+submission.csv
+
+# Secrets & environment
+.env
+.aws/
+
+# OS
+.DS_Store
