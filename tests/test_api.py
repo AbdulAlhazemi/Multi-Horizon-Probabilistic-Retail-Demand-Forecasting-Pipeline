@@ -21,10 +21,18 @@ def test_api_health_and_predict_invariants() -> None:
         assert body["model_loaded"] is True
         assert body["n_series"] == 1782
 
-        # 2. Frontend served at root
+        # 2. Frontend served at root + metadata & metrics endpoints
         root = client.get("/")
         assert root.status_code == 200
         assert "Multi-Horizon Retail Demand Forecasting" in root.text
+
+        meta = client.get("/api/v1/metadata")
+        assert meta.status_code == 200
+        assert len(meta.json()["stores"]) == 54
+        assert len(meta.json()["families"]) == 33
+
+        metrics = client.get("/api/v1/metrics")
+        assert metrics.status_code == 200
 
         # 3. Predict endpoint: 14 days, non-negative, strictly monotonic P10 <= P50 <= P90
         r = client.post("/api/v1/predict", json={"store_nbr": 44, "family": "GROCERY I", "use_cqr": True})

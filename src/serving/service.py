@@ -124,7 +124,18 @@ class ForecastService:
         if not summary_path.exists():
             return None
         with open(summary_path, "r") as f:
-            return json.load(f)
+            raw = json.load(f)
+
+        def _clean_nan(obj: Any) -> Any:
+            if isinstance(obj, float) and (np.isnan(obj) or np.isinf(obj)):
+                return None
+            if isinstance(obj, dict):
+                return {k: _clean_nan(v) for k, v in obj.items()}
+            if isinstance(obj, list):
+                return [_clean_nan(v) for v in obj]
+            return obj
+
+        return _clean_nan(raw)
 
     def predict_series(
         self,
