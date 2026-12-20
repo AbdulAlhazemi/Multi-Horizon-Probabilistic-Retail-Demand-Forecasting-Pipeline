@@ -1,0 +1,9 @@
+services:
+  forecaster:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: favorita-demand-forecaster
+    ports:
+      - "8000:8000"
+    restart: unless-stopped

@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Favorita Demand Forecaster — 14-Day Probabilistic ML Dashboard</title>
+  <link rel="stylesheet" href="/static/styles.css" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+</head>
+<body>
+  <div class="container">
+    <header class="topbar">
+      <div>
+        <div class="eyebrow">2-Bucket Global LightGBM · CQR 80% Intervals · FastAPI</div>
+        <h1>Multi-Horizon Retail Demand Forecasting</h1>
+        <p class="subtitle">
+          Leak-free 14-day probabilistic unit demand forecasts (<code>P10 / P50 / P90</code>) across 1,782 Corporación Favorita store-family series.
+        </p>
+      </div>
+      <div class="header-actions">
+        <span id="healthBadge" class="badge badge-neutral">Connecting...</span>
+        <a href="/docs" target="_blank" class="btn-secondary">Swagger API Docs ↗</a>
+      </div>
+    </header>
+
+    <section class="card controls-card">
+      <div class="controls-grid">
+        <div class="field">
+          <label for="storeSelect">Store (54 Locations)</label>
+          <select id="storeSelect"></select>
+        </div>
+
+        <div class="field">
+          <label for="familySelect">Product Family (33 Categories)</label>
+          <select id="familySelect"></select>
+        </div>
+
+        <div class="field">
+          <label for="promoSlider">
+            What-If Promotions
+            <span id="promoLabel" class="muted-tag">Auto (Recent)</span>
+          </label>
+          <div class="promo-row">
+            <label class="inline-check">
+              <input type="checkbox" id="promoAuto" checked />
+              <span>Auto</span>
+            </label>
+            <input type="range" id="promoSlider" min="0" max="150" value="10" disabled />
+          </div>
+        </div>
+
+        <div class="field">
+          <label>Interval Calibration</label>
+          <label class="toggle-wrap">
+            <input type="checkbox" id="cqrToggle" checked />
+            <span id="cqrText">CQR 80% Calibrated</span>
+          </label>
+        </div>
+
+        <div class="field field-btn">
+          <button id="predictBtn" class="btn-primary">Run 14-Day Forecast</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="kpi-grid">
+      <div class="card kpi-card">
+        <div class="kpi-label">14-Day Expected (P50)</div>
+        <div id="kpiP50" class="kpi-value accent-indigo">—</div>
+        <div id="kpiMeta" class="kpi-sub">Select a store & family</div>
+      </div>
+      <div class="card kpi-card">
+        <div class="kpi-label">Conservative Floor (P10)</div>
+        <div id="kpiP10" class="kpi-value">—</div>
+        <div class="kpi-sub">Low-demand perishable buffer</div>
+      </div>
+      <div class="card kpi-card">
+        <div class="kpi-label">Safety Stock Peak (P90)</div>
+        <div id="kpiP90" class="kpi-value accent-emerald">—</div>
+        <div class="kpi-sub">Stockout protection bound</div>
+      </div>
+      <div class="card kpi-card">
+        <div class="kpi-label">Avg 80% Band Width</div>
+        <div id="kpiWidth" class="kpi-value">—</div>
+        <div id="kpiMargins" class="kpi-sub">CQR margins: —</div>
+      </div>
+      <div class="card kpi-card">
+        <div class="kpi-label">Live API Latency</div>
+        <div id="kpiLatency" class="kpi-value accent-cyan">—</div>
+        <div class="kpi-sub">End-to-end feature + LightGBM</div>
+      </div>
+    </section>
+
+    <section class="card chart-card">
+      <div class="card-header">
+        <div>
+          <h2 id="chartTitle">28-Day Actuals + 14-Day Probabilistic Forecast</h2>
+          <p id="chartSubtitle" class="card-sub">Shaded band shows calibrated 80% prediction interval [P10, P90]</p>
+        </div>
+        <div class="legend-pills">
+          <span class="pill pill-hist">● Actual Sales</span>
+          <span class="pill pill-p50">● Median (P50)</span>
+          <span class="pill pill-band">■ 80% Interval [P10–P90]</span>
+        </div>
+      </div>
+      <div class="chart-wrap">
+        <canvas id="forecastChart"></canvas>
+      </div>
+    </section>
+
+    <div class="two-col">
+      <section class="card">
+        <div class="card-header">
+          <h2>14-Day Daily Forecast Breakdown</h2>
+          <span id="cutoffTag" class="badge badge-neutral">Cutoff: —</span>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Date</th>
+                <th>Day</th>
+                <th>Bucket</th>
+                <th class="num">P10</th>
+                <th class="num">P50</th>
+                <th class="num">P90</th>
+                <th class="num">Width</th>
+                <th>Flags</th>
+              </tr>
+            </thead>
+            <tbody id="forecastTableBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="card-header">
+          <h2>5-Fold Backtest Scoreboard</h2>
+          <span id="backtestBadge" class="badge badge-neutral">Checking...</span>
+        </div>
+        <div id="backtestContainer" class="backtest-box">
+          <p class="muted">Loading backtest metrics...</p>
+        </div>
+
+        <details class="json-drawer">
+          <summary>Inspect Raw FastAPI JSON Response</summary>
+          <pre id="rawJson"></pre>
+        </details>
+      </section>
+    </div>
+  </div>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>
