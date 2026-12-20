@@ -8,11 +8,10 @@ __pycache__/
 # Jupyter
 .ipynb_checkpoints/
 
-# Data & trained artifacts (stored locally or in AWS S3, never committed to Git)
-data/raw/*.csv
-data/raw/*.zip
-data/processed/*.parquet
-data/processed/*.csv
+# Data & trained artifacts (never committed to Git)
+data/raw/*
+!data/raw/.gitkeep
+data/processed/*
 artifacts/
 submission.csv
 mlruns/
