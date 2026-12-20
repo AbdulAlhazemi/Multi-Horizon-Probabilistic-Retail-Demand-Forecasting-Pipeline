@@ -27,3 +27,6 @@ httpx>=0.27.0
 
 # Cloud (AWS S3 / ECR / App Runner)
 boto3>=1.35.0
+
+# Experiment tracking
+mlflow>=2.17.0

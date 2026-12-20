@@ -103,6 +103,13 @@ def main() -> None:
     print(f"\nWAPE reduction vs Seasonal Naive : {summary_payload['wape_reduction_vs_snaive_pct']:.2f}%")
     print(f"WAPE reduction vs AutoETS        : {summary_payload['wape_reduction_vs_autoets_pct']:.2f}%")
 
+    try:
+        from src.tracking.mlflow_utils import log_backtest_to_mlflow
+        log_backtest_to_mlflow(cfg, summary_payload, reports_dir)
+        print("Logged 5-fold backtest runs to MLflow.")
+    except ImportError:
+        pass
+
 
 if __name__ == "__main__":
     main()

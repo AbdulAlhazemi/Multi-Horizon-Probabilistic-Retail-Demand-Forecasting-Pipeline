@@ -100,6 +100,9 @@ PYTHONPATH=. uvicorn src.serving.app:app --reload --port 8000
 
 # 6. Benchmark inference latency
 PYTHONPATH=. python scripts/benchmark_latency.py --n-requests 100
+
+# 7. Launch MLflow Experiment Tracking UI (http://127.0.0.1:5000)
+mlflow ui --backend-store-uri sqlite:///mlflow.db --port 5000
 ```
 
 ---

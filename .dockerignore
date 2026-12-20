@@ -7,4 +7,6 @@ notebooks/
 data/raw/
 data/processed/cleaned_panel.parquet
 submission.csv
+mlruns/
+mlflow.db
 .DS_Store

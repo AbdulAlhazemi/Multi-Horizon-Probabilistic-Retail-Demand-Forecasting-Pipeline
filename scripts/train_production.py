@@ -52,6 +52,13 @@ def main() -> None:
     print(f"Saved 6 production boosters + metadata.json to {cfg['paths']['models_dir']}/")
     print("Production CQR margins:", {k: round(v, 4) for k, v in cqr_margins.items()})
 
+    try:
+        from src.tracking.mlflow_utils import log_production_to_mlflow
+        log_production_to_mlflow(cfg, cqr_margins, cfg["paths"]["models_dir"])
+        print("Logged production model bundle to MLflow.")
+    except ImportError:
+        pass
+
 
 if __name__ == "__main__":
     main()
